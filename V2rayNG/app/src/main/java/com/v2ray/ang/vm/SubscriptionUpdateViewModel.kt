@@ -23,22 +23,9 @@ import kotlinx.coroutines.withContext
  */
 class SubscriptionUpdateViewModel(application: Application) : BaseViewModel(application) {
 
-    fun updateSubscriptions(
-        subId: String? = null,
-        onLoadingStateChanged: ((Boolean) -> Unit)? = null,
-        onUpdated: (() -> Unit)? = null,
-        onDirectRetry: ((List<String>) -> Unit)? = null
-    ) {
-        val autoTestAfterUpdateSubscription = MmkvManager.decodeSettingsBool(
-            AppConfig.PREF_AUTO_TEST_AFTER_UPDATE_SUBSCRIPTION, false
-        )
-
-        when {
-            // If auto test is enabled, trigger background service for long-running task
-            autoTestAfterUpdateSubscription -> updateSubscriptionsMore(subId, onUpdated)
-            // Perform local update with UI loading state
-            else -> updateSubscriptionsOnly(subId, onLoadingStateChanged, onUpdated, onDirectRetry)
-        }
+    fun getUpdatableSubscriptions(): List<SubscriptionCache> {
+        return MmkvManager.decodeSubscriptions()
+            .filter { it.subscription.enabled && it.subscription.url.isNotEmpty() }
     }
 
     fun updateSubscriptionsOnly(
@@ -132,22 +119,21 @@ class SubscriptionUpdateViewModel(application: Application) : BaseViewModel(appl
         }
     }
 
-    fun updateSubscriptionsMore(subId: String? = null, onUpdated: (() -> Unit)? = null) {
-        SettingsChangeManager.makeSetupGroupTab()
-        val subIds = if (subId != null) {
-            listOf(subId)
-        } else {
-            MmkvManager.decodeSubscriptions()
-                .filter { it.subscription.enabled && it.subscription.url.isNotEmpty() }
-                .map { it.guid }
+    fun updateSubscriptionsMore(
+        subIds: List<String>? = null,
+        onUpdated: (() -> Unit)? = null
+    ) {
+        if (subIds.isNullOrEmpty()) {
+            onUpdated?.invoke()
+            return
         }
 
-        if (subIds.isNotEmpty()) {
-            MessageHelper.sendMsg2SubscriptionService(
-                app,
-                SubscriptionUpdateMessage(AppConfig.MSG_SUB_UPDATE_START, false, subIds, interactive = true)
-            )
-        }
+        SettingsChangeManager.makeSetupGroupTab()
+        MessageHelper.sendMsg2SubscriptionService(
+            app,
+            // User-started: may go direct when not connected (FetchRoutePolicy).
+            SubscriptionUpdateMessage(AppConfig.MSG_SUB_UPDATE_START, false, subIds, interactive = true)
+        )
 
         toast(R.string.subscription_updater_job_tips)
         onUpdated?.invoke()
