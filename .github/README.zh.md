@@ -38,7 +38,7 @@ v2rayNG 的源代码是公开的，但它的发布版本无法与源代码对照
   <a href="https://github.com/AcideFluorhydrique/v2rayNG/releases">
     <img src="https://tachibanagenerallaboratories.github.io/images/badges/GitHub/get-it-on-github.png" alt="Get it on GitHub" height="70" />
   </a>
-  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/AcideFluorhydrique/v2rayNG/releases">
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.acidefluorhydrique.v2rayng%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FAcideFluorhydrique%2Fv2rayNG%22%2C%22author%22%3A%22AcideFluorhydrique%22%2C%22name%22%3A%22Forkray%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22arm64-v8a%5C%22%7D%22%7D">
     <img src="https://raw.githubusercontent.com/ImranR98/Obtainium/refs/heads/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="70" />
   </a>
   <a href="https://www.openapk.net/forkray/io.github.acidefluorhydrique.v2rayng/">
@@ -54,7 +54,7 @@ https://acidefluorhydrique.github.io/v2rayNG/repo?fingerprint=8EC908D8D3686A2996
 ```
 
 **或者**从 [Releases](https://github.com/AcideFluorhydrique/v2rayNG/releases/) 下载 APK，
-手动下载或通过 [Obtainium](https://wiki.obtainium.imranr.dev/zh/#installation) 都可以。近几年的手机基本都选 `arm64-v8a`。
+手动下载或通过 [Obtainium](https://wiki.obtainium.imranr.dev/zh/#installation) 都可以。徽章只安装 `arm64-v8a`。近几年的手机基本都选 `arm64-v8a`。
 
 ## 验证
 

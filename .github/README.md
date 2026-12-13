@@ -53,7 +53,7 @@ reinstalling.
   <a href="https://github.com/AcideFluorhydrique/v2rayNG/releases">
     <img src="https://raw.githubusercontent.com/mmlado/GapSign/main/assets/badges/badge_github.png" alt="Get it on GitHub" height="70" />
   </a>
-  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/AcideFluorhydrique/v2rayNG/releases/">
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.acidefluorhydrique.v2rayng%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FAcideFluorhydrique%2Fv2rayNG%22%2C%22author%22%3A%22AcideFluorhydrique%22%2C%22name%22%3A%22Forkray%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22arm64-v8a%5C%22%7D%22%7D">
     <img src="https://raw.githubusercontent.com/ImranR98/Obtainium/refs/heads/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="70" />
   </a>
     <a href="https://www.openapk.net/forkray/io.github.acidefluorhydrique.v2rayng/">
@@ -70,7 +70,8 @@ https://acidefluorhydrique.github.io/v2rayNG/repo?fingerprint=8EC908D8D3686A2996
 ```
 
 **Or download an APK** from [Releases](https://github.com/AcideFluorhydrique/v2rayNG/releases),
-by hand or through Obtainium. Pick `arm64-v8a` for almost any phone from the
+by hand or through Obtainium. The Obtainium badge installs only the `arm64-v8a`
+APK. If you download by hand, pick `arm64-v8a` for almost any phone from the
 last several years.
 
 ## Verify
