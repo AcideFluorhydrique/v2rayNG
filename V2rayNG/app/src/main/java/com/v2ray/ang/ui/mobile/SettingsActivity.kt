@@ -31,6 +31,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.v2ray.ang.AppConfig
 import com.v2ray.ang.AppConfig.VPN
 import com.v2ray.ang.R
+import com.v2ray.ang.enums.Language
 import com.v2ray.ang.handler.AppLocaleManager
 import com.v2ray.ang.handler.MmkvManager
 import com.v2ray.ang.handler.MmkvManager.rememberMmkvBool
@@ -164,6 +165,8 @@ fun SettingsScreen(
     var delayTestUrl by rememberMmkvString(AppConfig.PREF_DELAY_TEST_URL, "")
     var realPingConcurrency by rememberMmkvString(AppConfig.PREF_REAL_PING_CONCURRENCY, "16")
     var ipApiUrl by rememberMmkvString(AppConfig.PREF_IP_API_URL, "")
+    var autoRemoveInvalidAfterTest by rememberMmkvBool(AppConfig.PREF_AUTO_REMOVE_INVALID_AFTER_TEST, false)
+    var autoSortAfterTest by rememberMmkvBool(AppConfig.PREF_AUTO_SORT_AFTER_TEST, false)
 
     val isVpn = mode == VPN
     val hevTunEnabled = isVpn && useHevTun
@@ -179,8 +182,8 @@ fun SettingsScreen(
         }
     }
 
-    val languageEntries = stringArrayResource(R.array.language_select).toList()
-    val languageValues = stringArrayResource(R.array.language_select_value).toList()
+    val languageEntries = Language.languageEntries
+    val languageValues = Language.languageValues
     val uiModeNightEntries = stringArrayResource(R.array.ui_mode_night).toList()
     val uiModeNightValues = stringArrayResource(R.array.ui_mode_night_value).toList()
     val bypassLanEntries = stringArrayResource(R.array.vpn_bypass_lan).toList()
@@ -673,6 +676,18 @@ fun SettingsScreen(
                     title = stringResource(R.string.title_pref_ip_api_url),
                     value = ipApiUrl,
                     onValueChanged = { ipApiUrl = it }
+                )
+                SettingsSwitchItem(
+                    title = stringResource(R.string.title_pref_auto_remove_invalid_after_test),
+                    summary = stringResource(R.string.summary_pref_auto_remove_invalid_after_test),
+                    checked = autoRemoveInvalidAfterTest,
+                    onCheckedChange = { autoRemoveInvalidAfterTest = it }
+                )
+                SettingsSwitchItem(
+                    title = stringResource(R.string.title_pref_auto_sort_after_test),
+                    summary = stringResource(R.string.summary_pref_auto_sort_after_test),
+                    checked = autoSortAfterTest,
+                    onCheckedChange = { autoSortAfterTest = it }
                 )
             }
 

@@ -10,8 +10,12 @@ import androidx.compose.runtime.remember
 import com.v2ray.ang.ui.mobile.main.MainAction
 import com.v2ray.ang.ui.mobile.main.MainActivity
 import com.v2ray.ang.ui.mobile.main.component.MainDestination
+import com.v2ray.ang.ui.tv.assets.TvUserAssetActivity
+import com.v2ray.ang.ui.tv.perappproxy.TvPerAppProxyActivity
 import com.v2ray.ang.ui.tv.settings.TvSettingsActivity
+import com.v2ray.ang.ui.tv.subscription.TvSubSettingActivity
 import com.v2ray.ang.vm.MainViewModel
+import com.v2ray.ang.ui.tv.routing.TvRoutingSettingActivity
 import kotlin.math.roundToInt
 
 /** Owns only the TV presentation; activity results and actions are shared with the phone. */
@@ -23,8 +27,14 @@ class TvMainActivity : MainActivity() {
         val scrollSpec = remember(platform) { PixelAlignedBringIntoViewSpec(platform) }
         CompositionLocalProvider(LocalBringIntoViewSpec provides scrollSpec) {
             TvMainScreen(mainViewModel, onAction) { destination ->
-                if (destination == MainDestination.Settings) startActivity(Intent(this, TvSettingsActivity::class.java))
-                else onNavigate(destination)
+                when (destination) {
+                    MainDestination.PerAppProxy -> startActivity(Intent(this, TvPerAppProxyActivity::class.java))
+                    MainDestination.Routing -> startActivity(Intent(this, TvRoutingSettingActivity::class.java))
+                    MainDestination.Settings -> startActivity(Intent(this, TvSettingsActivity::class.java))
+                    MainDestination.Subscriptions -> startActivity(Intent(this, TvSubSettingActivity::class.java))
+                    MainDestination.UserAssets -> startActivity(Intent(this, TvUserAssetActivity::class.java))
+                    else -> onNavigate(destination)
+                }
             }
         }
     }

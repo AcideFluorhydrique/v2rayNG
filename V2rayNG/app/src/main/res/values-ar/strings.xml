@@ -190,6 +190,7 @@
     <string name="title_core_settings">إعدادات النواة</string>
     <string name="title_vpn_settings">إعدادات VPN</string>
     <string name="title_pref_per_app_proxy">الوكيل لكل تطبيق</string>
+    <string name="action_info">معلومات</string>
     <string name="summary_pref_per_app_proxy">عام: تستخدم التطبيقات المحددة الوكيل، وتتصل التطبيقات غير المحددة مباشرة؛\nوضع التجاوز: تتصل التطبيقات المحددة مباشرة، وتستخدم التطبيقات غير المحددة الوكيل.\nيتوفر في القائمة خيار لتحديد التطبيقات التي ستستخدم الوكيل تلقائيًا.</string>
     <string name="title_pref_is_booted">الاتصال بعد إقلاع الجهاز</string>
     <string name="summary_pref_is_booted">الاتصال تلقائياً بالخادم المحدد بعد إقلاع الجهاز. قد يقيّد Android بدء التشغيل في الخلفية.</string>
@@ -352,6 +353,9 @@
     <string name="title_del_invalid_config">حذف الإعدادات غير الصالحة</string>
     <string name="title_export_all">تصدير التكوينات إلى الحافظة</string>
     <string name="title_sub_setting">الاشتراكات</string>
+    <string name="action_add_subscription">إضافة اشتراك</string>
+    <string name="action_share">مشاركة</string>
+    <string name="action_update_subscriptions">تحديث الاشتراكات</string>
     <string name="sub_setting_remarks">ملاحظات</string>
     <string name="sub_setting_url">عنوان URL اختياري</string>
     <string name="sub_setting_user_agent" translatable="false">User Agent</string>
@@ -418,6 +422,7 @@
     <string name="routing_settings_import_rulesets_from_qrcode">استيراد مجموعة قواعد من رمز الاستجابة السريعة</string>
     <string name="routing_settings_export_rulesets_to_clipboard">تصدير مجموعة القواعد إلى الحافظة</string>
     <string name="routing_settings_locked">مقفلة؛ احتفظ بهذه القاعدة عند استيراد الإعدادات المسبقة</string>
+    <string name="routing_settings_enable_rule">تمكين القاعدة</string>
     <string name="routing_settings_domain" translatable="false">domain</string>
     <string name="routing_settings_ip" translatable="false">ip</string>
     <string name="routing_settings_process">process (اسم الحزمة — مدعوم فقط عند استخدام Xray TUN وتمكين routeOnly وعلى Android 10+)</string>
@@ -565,6 +570,7 @@
     <string name="acc_stop">إيقاف الخدمة</string>
     <string name="acc_back">رجوع</string>
     <string name="acc_search">بحث</string>
+    <string name="acc_invalid_field_value">قيمة غير صالحة</string>
     <string name="acc_add">إضافة تكوين</string>
     <string name="acc_more">المزيد من الخيارات</string>
     <string name="acc_selected_server">Selected</string>

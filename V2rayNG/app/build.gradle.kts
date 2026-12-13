@@ -1,6 +1,8 @@
+import com.android.build.api.variant.BuildConfigField
+import com.android.build.api.variant.FilterConfiguration
+
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     id("com.jaredsburrows.license")
 }
@@ -13,20 +15,20 @@ android {
         }
     }
 
-    // Pinned rather than left to the Android Gradle Plugin default: the NDK
-    // strips the prebuilt jniLibs, so its version is part of the output bytes
-    // and a reproducible rebuild has to use the same one. See
-    // docs/reproducible-build.md.
-    ndkVersion = "29.0.14206865"
+    // The NDK strips the prebuilt jniLibs, so its version is part of the output
+    // bytes. The default is the NDK the F-Droid source build installs; that
+    // workflow does not pass -PNDK_VERSION. Play CI does, and selects its own.
+    // See docs/reproducible-build.md.
+    ndkVersion = providers.gradleProperty("NDK_VERSION").getOrElse("29.0.14206865")
 
     defaultConfig {
         applicationId = "com.v2ray.ang"
         minSdk = 24
         targetSdk = 37
-        versionCode = 765
-        versionName = "2.4.5"
+        versionCode = 766
+        versionName = "2.4.6"
 
-        val abiFilterList = (properties["ABI_FILTERS"] as? String)?.split(';')
+        val abiFilterList = providers.gradleProperty("ABI_FILTERS").orNull?.split(';')
         splits {
             abi {
                 isEnable = true
@@ -100,7 +102,7 @@ android {
 
     sourceSets {
         getByName("main") {
-            jniLibs.srcDirs("libs")
+            jniLibs.directories.add("libs")
         }
     }
 
@@ -108,61 +110,6 @@ android {
         isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-    }
-
-    kotlin {
-        compilerOptions {
-            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
-        }
-    }
-
-    applicationVariants.all {
-        val variant = this
-        val isFdroid = variant.productFlavors.any { it.name == "fdroid" }
-        if (isFdroid) {
-            // F-Droid clients offer the highest version code a device can
-            // run, and a 64-bit device also runs the 32-bit build, so each
-            // 64-bit build must rank above its 32-bit counterpart. Upstream's
-            // order was the reverse, which made clients suggest armeabi-v7a
-            // on arm64 phones and keep offering it as an update.
-            val versionCodes =
-                mapOf(
-                    "armeabi-v7a" to 1, "arm64-v8a" to 2, "x86" to 3, "x86_64" to 4, "universal" to 0
-                )
-
-            variant.outputs
-                .map { it as com.android.build.gradle.internal.api.ApkVariantOutputImpl }
-                .forEach { output ->
-                    val abi = output.getFilter("ABI") ?: "universal"
-                    output.outputFileName = "v2rayNG_${variant.versionName}-fdroid_${abi}.apk"
-                    if (versionCodes.containsKey(abi)) {
-                        output.versionCodeOverride =
-                            (100 * variant.versionCode + versionCodes[abi]!!).plus(5000000)
-                    } else {
-                        return@forEach
-                    }
-                }
-        } else {
-            val versionCodes =
-                mapOf("armeabi-v7a" to 4, "arm64-v8a" to 4, "x86" to 4, "x86_64" to 4, "universal" to 4)
-
-            variant.outputs
-                .map { it as com.android.build.gradle.internal.api.ApkVariantOutputImpl }
-                .forEach { output ->
-                    val abi = if (output.getFilter("ABI") != null)
-                        output.getFilter("ABI")
-                    else
-                        "universal"
-
-                    output.outputFileName = "v2rayNG_${variant.versionName}_${abi}.apk"
-                    if (versionCodes.containsKey(abi)) {
-                        output.versionCodeOverride =
-                            (1000000 * versionCodes[abi]!!).plus(variant.versionCode)
-                    } else {
-                        return@forEach
-                    }
-                }
-        }
     }
 
     buildFeatures {
@@ -183,7 +130,9 @@ android {
             "az",
             "bn",
             "bqi-rIR",
-            "pt-rBR"
+            "pt-rBR",
+            "pt-rPT",
+            "ps"
         )
     }
 
@@ -213,6 +162,48 @@ android {
         }
     }
 
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        val isFdroid = variant.productFlavors.any { it.first == "distribution" && it.second == "fdroid" }
+        val distribution = if (isFdroid) "F-Droid" else "Play Store"
+        checkNotNull(variant.buildConfigFields) { "BuildConfig must be enabled for ${variant.name}" }.put(
+            "DISTRIBUTION",
+            BuildConfigField("String", "\"$distribution\"", null)
+        )
+        val distributionSuffix = if (isFdroid) "-fdroid" else ""
+        // F-Droid clients offer the highest version code a device can run, and
+        // a 64-bit device also runs the 32-bit build, so each 64-bit build ranks
+        // above its 32-bit counterpart. Upstream's offsets are the reverse.
+        val abiVersionCodes = if (isFdroid) {
+            mapOf("armeabi-v7a" to 1, "arm64-v8a" to 2, "x86" to 3, "x86_64" to 4, "universal" to 0)
+        } else {
+            mapOf("armeabi-v7a" to 2, "arm64-v8a" to 1, "x86" to 4, "x86_64" to 3, "universal" to 0)
+        }
+
+        variant.outputs.forEach { output ->
+            val abi = output.filters.firstOrNull { it.filterType == FilterConfiguration.FilterType.ABI }
+                ?.identifier ?: "universal"
+            output.outputFileName.set(output.versionName.map { versionName ->
+                "v2rayNG_${versionName}${distributionSuffix}_${abi}.apk"
+            })
+
+            val abiVersionCode = abiVersionCodes[abi] ?: return@forEach
+            val baseVersionCode = output.versionCode.get()
+            // Preserve the published version-code ranges for in-place updates.
+            output.versionCode.set(
+                if (isFdroid) 5_000_000 + 100 * baseVersionCode + abiVersionCode
+                else 4_000_000 + baseVersionCode
+            )
+        }
+    }
 }
 
 dependencies {

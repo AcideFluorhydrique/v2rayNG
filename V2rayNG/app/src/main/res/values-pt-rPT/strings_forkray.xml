@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Forkray-only strings, kept out of strings.xml so upstream changes to it merge cleanly. -->
+<resources>
+    <string name="fetch_direct_notice">Sem ligação: obtido diretamente, sem o proxy</string>
+    <string name="fetch_direct_retry_title">Falhou através do proxy</string>
+    <string name="fetch_direct_retry_message">Tentar novamente sem o proxy? O pedido sai então diretamente: o servidor vê o seu endereço IP real, e a sua rede pode ver qual o servidor que contactou.</string>
+    <string name="fetch_direct_retry_confirm">Tentar diretamente</string>
+</resources>
