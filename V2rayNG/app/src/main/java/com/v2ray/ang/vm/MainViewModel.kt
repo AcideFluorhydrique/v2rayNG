@@ -281,12 +281,7 @@ class MainViewModel(
                 //if (testRequests.completeCurrent(event.requestId)) resetTestStatus()
             }
 
-            is MainServiceEvent.MeasureConfigCancelled -> {
-                if (testRequests.completeBulk(event.requestId) != null) {
-                    cancelPendingTestResults()
-                    resetTestStatus()
-                }
-            }
+            is MainServiceEvent.MeasureConfigCancelled -> onTestsFinished(event.requestId, cancelled = true)
 
             MainServiceEvent.SubUpdateFinish -> {
                 setupGroupTab(forceRefresh = true)
@@ -478,7 +473,8 @@ class MainViewModel(
         val loadMutex = groupLoadMutexes.computeIfAbsent(groupId) { Mutex() }
         return loadMutex.withLock {
             if (!forceRefresh) {
-                cacheMutex.withLock { groupDataCache[groupId]?.let { return@withLock it } }
+                val cached = cacheMutex.withLock { groupDataCache[groupId] }
+                if (cached != null) return@withLock cached
             }
             val servers = buildServersCache(getServerGuidList(groupId))
             currentCoroutineContext().ensureActive()
@@ -936,6 +932,10 @@ class MainViewModel(
                             groupDataCache[groupId] = order.map(cached::getValue)
                         }
                     }
+                    // Let an in-flight All preload finish before invalidating its old order.
+                    groupLoadMutexes[""]?.withLock {
+                        cacheMutex.withLock { groupDataCache.remove("") }
+                    }
                     order != null
                 } catch (cancelled: CancellationException) {
                     throw cancelled
@@ -1034,8 +1034,10 @@ class MainViewModel(
         testCurrentServerRealPingService("")
     }
 
-    private fun onTestsFinished(requestId: String) {
+    private fun onTestsFinished(requestId: String, cancelled: Boolean = false) {
         if (testRequests.completeBulk(requestId) == null) return
+        // The service may have saved results that the UI hasn't flushed yet.
+        if (cancelled) cancelPendingTestResults()
         resetTestStatus()
         viewModelScope.launch(ioDispatcher) {
             cacheMutex.withLock { groupDataCache.clear() }
