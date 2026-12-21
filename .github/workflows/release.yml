@@ -187,7 +187,12 @@ jobs:
             --jq "[.[].tagName | select(startswith(\"v\"))][:${REPO_KEEP_RELEASES}][]" \
             | while read -r tag; do
                 echo "Adding ${tag}"
-                gh release download "$tag" --repo "${GITHUB_REPOSITORY}" --dir fdroid-repo/repo --pattern '*-fdroid_*.apk'
+                # Dated by its release, read by fdroid update --use-date-from-apk.
+                gh release download "$tag" --repo "${GITHUB_REPOSITORY}" --dir "dl-${tag}" --pattern '*-fdroid_*.apk'
+                published=$(gh release view "$tag" --repo "${GITHUB_REPOSITORY}" --json publishedAt --jq .publishedAt)
+                touch -d "$published" "dl-${tag}"/*.apk
+                mv "dl-${tag}"/*.apk fdroid-repo/repo/
+                rmdir "dl-${tag}"
               done
           rm -f fdroid-repo/repo/*universal*.apk
           ls -l fdroid-repo/repo
@@ -220,7 +225,7 @@ jobs:
           set -euo pipefail
           cd fdroid-repo
           chmod 600 config.yml keystore.jks
-          fdroid update --verbose
+          fdroid update --verbose --use-date-from-apk
           rm -f keystore.jks
           # The page people see when they open the repository's address:
           # fdroidserver's own names only the main address, not the mirrors.
