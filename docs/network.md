@@ -33,6 +33,7 @@ the app checks that just before each request.
 | --- | --- | --- | --- |
 | Subscription update | your subscription URLs | when you update, and on the schedule you set per subscription | the rule above |
 | Geo files download | the URLs in *Asset files* (by default GitHub releases) | when you tap download | the rule above |
+| Previous geo files release | `api.github.com`, then GitHub releases | during that download, if a built-in file is missing from the latest release | the rule above |
 | Per-app proxy list | `raw.githubusercontent.com` (2dust/androidpackagenamelist) | when you choose automatic app selection | the rule above; without it the bundled list is used |
 | IP address check | `api.ip.sb`, or the URL you set | after a connection test | through the proxy only, never directly |
 | Connection tests | your proxy servers, and `www.gstatic.com/generate_204` through them | when you test | directly to your servers (that is what is measured) |
