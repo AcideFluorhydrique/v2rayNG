@@ -12,6 +12,7 @@ import androidx.lifecycle.lifecycleScope
 import com.v2ray.ang.R
 import com.v2ray.ang.enums.RoutingType
 import com.v2ray.ang.ui.mobile.base.BaseComponentActivity
+import com.v2ray.ang.ui.mobile.compose.DirectRetryDialog
 import com.v2ray.ang.ui.tv.scanner.TvQrScanContract
 import com.v2ray.ang.vm.RoutingSettingsViewModel
 import kotlinx.coroutines.launch
@@ -36,6 +37,15 @@ class TvRoutingSettingActivity : BaseComponentActivity() {
         val rules by viewModel.rulesetsFlow.collectAsStateWithLifecycle()
         val loading by viewModel.isLoading.collectAsStateWithLifecycle()
         val strategy by viewModel.domainStrategy.collectAsStateWithLifecycle()
+        val directRetryUrl by viewModel.directRetryUrl.collectAsStateWithLifecycle()
+
+        if (directRetryUrl != null) {
+            DirectRetryDialog(
+                onRetryDirect = viewModel::retryImportDirect,
+                onDismiss = viewModel::dismissDirectRetry
+            )
+        }
+
         TvRoutingSettingScreen(rules, loading, strategy, editorNavigation, { editorNavigation = RoutingEditorNavigation.Idle }, ::dispatch)
     }
 

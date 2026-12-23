@@ -10,6 +10,7 @@ import com.v2ray.ang.dto.entities.RulesetItem
 import com.v2ray.ang.dto.entities.ensureUniqueIds
 import com.v2ray.ang.enums.RoutingType
 import com.v2ray.ang.extension.moveItem
+import com.v2ray.ang.handler.FetchRoutePolicy
 import com.v2ray.ang.handler.MmkvManager
 import com.v2ray.ang.handler.SettingsManager
 import com.v2ray.ang.util.HttpUtil
@@ -42,6 +43,10 @@ class RoutingSettingsViewModel(application: Application) : BaseViewModel(applica
 
     private val _domainStrategy = MutableStateFlow(loadDomainStrategy())
     val domainStrategy: StateFlow<String> = _domainStrategy.asStateFlow()
+
+    // The rules URL that failed to download through the proxy; a direct retry is offered
+    private val _directRetryUrl = MutableStateFlow<String?>(null)
+    internal val directRetryUrl: StateFlow<String?> = _directRetryUrl.asStateFlow()
 
     private fun loadDomainStrategy(): String {
         val strategies = localizedContext.resources.getStringArray(R.array.routing_domain_strategy)
@@ -177,39 +182,60 @@ class RoutingSettingsViewModel(application: Application) : BaseViewModel(applica
     }
 
     fun importRulesets(content: String?) {
+        importRulesets(content, FetchRoutePolicy.Trigger.USER)
+    }
+
+    /** The user chose to download the rules directly after it failed through the proxy. */
+    internal fun retryImportDirect() {
+        val url = _directRetryUrl.value ?: return
+        importRulesets(url, FetchRoutePolicy.Trigger.USER_CONFIRMED_DIRECT)
+    }
+
+    internal fun dismissDirectRetry() {
+        _directRetryUrl.value = null
+    }
+
+    private fun importRulesets(content: String?, trigger: FetchRoutePolicy.Trigger) {
         if (isLoading.value) return
+        _directRetryUrl.value = null
         launchLoading {
             if (content.isNullOrBlank()) {
                 toastError(R.string.toast_failure)
                 return@launchLoading
             }
 
+            val source = content.trim()
             val result = withContext(Dispatchers.IO) {
-                var realContent = content.trim()
-                if (URLUtil.isNetworkUrl(realContent)) {
-                    val fetched = HttpUtil.getUrlContent(UrlContentRequest(url = realContent, timeout = 10000))
-                    if (fetched.isNullOrEmpty()) {
+                val rules = if (URLUtil.isNetworkUrl(source)) {
+                    val proxyUsername = SettingsManager.getSocksUsername()
+                    val proxyPassword = SettingsManager.getSocksPassword()
+                    // Upstream's order: directly, then through the proxy.
+                    val outcome = FetchRoutePolicy.fetch(
+                        trigger,
+                        listOf(FetchRoutePolicy.Route.DIRECT, FetchRoutePolicy.Route.PROXY)
+                    ) { httpPort ->
                         ensureActive()
-                        val proxyUsername = SettingsManager.getSocksUsername()
-                        val proxyPassword = SettingsManager.getSocksPassword()
-                        val httpPort = SettingsManager.getHttpPort()
-                        realContent = HttpUtil.getUrlContent(
+                        HttpUtil.getUrlContent(
                             UrlContentRequest(
-                                url = realContent,
+                                url = source,
                                 timeout = 10000,
                                 httpPort = httpPort,
                                 proxyUsername = proxyUsername,
                                 proxyPassword = proxyPassword
                             )
-                        ).orEmpty()
-                    } else {
-                        realContent = fetched
+                        ).takeIf { !it.isNullOrEmpty() }
                     }
+                    if (outcome is FetchRoutePolicy.Outcome.Failed && outcome.canRetryDirect) {
+                        _directRetryUrl.value = source
+                    }
+                    (outcome as? FetchRoutePolicy.Outcome.Fetched)?.value.orEmpty()
+                } else {
+                    source
                 }
 
                 // A blocking download can finish after the user leaves Routing Settings.
                 ensureActive()
-                SettingsManager.resetRoutingRulesets(realContent)
+                SettingsManager.resetRoutingRulesets(rules)
             }
 
             finishImport(result)

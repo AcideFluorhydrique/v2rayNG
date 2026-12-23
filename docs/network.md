@@ -35,6 +35,7 @@ the app checks that just before each request.
 | Geo files download | the URLs in *Asset files* (by default GitHub releases) | when you tap download | the rule above |
 | Previous geo files release | `api.github.com`, then GitHub releases | during that download, if a built-in file is missing from the latest release | the rule above |
 | Per-app proxy list | `raw.githubusercontent.com` (2dust/androidpackagenamelist) | when you choose automatic app selection | the rule above; without it the bundled list is used |
+| Routing rules import | the URL you paste or scan | when you import rules from the clipboard or a QR code and it holds a URL | the rule above |
 | IP address check | `api.ip.sb`, or the URL you set | after a connection test | through the proxy only, never directly |
 | Connection tests | your proxy servers, and `www.gstatic.com/generate_204` through them | when you test | directly to your servers (that is what is measured) |
 | Server address lookup | your system DNS, for your servers' domain names | when connecting, unless *Outbound domain resolution* is set to *Do not resolve* (the default resolves) | directly |

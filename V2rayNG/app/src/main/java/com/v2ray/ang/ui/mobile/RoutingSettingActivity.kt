@@ -47,6 +47,7 @@ import com.v2ray.ang.helper.QRCodeScanContract
 import com.v2ray.ang.ui.mobile.base.BaseComponentActivity
 import com.v2ray.ang.ui.mobile.compose.AppDropdownMenuItems
 import com.v2ray.ang.ui.mobile.compose.AppTopBar
+import com.v2ray.ang.ui.mobile.compose.DirectRetryDialog
 import com.v2ray.ang.ui.mobile.compose.ItemDivider
 import com.v2ray.ang.ui.mobile.compose.NavigationBarsBottomPadding
 import com.v2ray.ang.ui.mobile.compose.ReorderableListItem
@@ -85,6 +86,15 @@ class RoutingSettingActivity : BaseComponentActivity() {
 
     @Composable
     override fun ScreenContent() {
+        val directRetryUrl by viewModel.directRetryUrl.collectAsStateWithLifecycle()
+
+        if (directRetryUrl != null) {
+            DirectRetryDialog(
+                onRetryDirect = viewModel::retryImportDirect,
+                onDismiss = viewModel::dismissDirectRetry
+            )
+        }
+
         RoutingSettingScreen(
             viewModel = viewModel,
             onBackClick = { finish() },
